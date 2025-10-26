@@ -1,0 +1,50 @@
+# Apache web server setup (Ubuntu)
+
+- name: Ensure Apache is installed
+  apt:
+    name: apache2
+    state: present
+
+- name: Ensure Apache service is enabled and started
+  service:
+    name: apache2
+    state: started
+    enabled: yes
+
+- name: Force Apache to listen only on IPv4
+  lineinfile:
+    path: /etc/apache2/ports.conf
+    regexp: '^Listen'
+    line: 'Listen 0.0.0.0:80'
+    state: present
+  notify: Restart Apache
+
+- name: Deploy static Hello World page
+  copy:
+    src: index.html
+    dest: /var/www/html/index.html
+    owner: www-data
+    group: www-data
+    mode: '0644'
+  notify: Restart Apache
+
+- name: Configure Apache VirtualHost on port 80
+  copy:
+    src: hello.conf
+    dest: /etc/apache2/sites-available/hello.conf
+    owner: www-data
+    group: www-data
+    mode: '0644'
+  notify: Restart Apache
+
+- name: Enable hello site
+  command: a2ensite hello.conf
+  args:
+    creates: /etc/apache2/sites-enabled/hello.conf
+  notify: Restart Apache
+
+- name: Disable default site
+  command: a2dissite 000-default.conf
+  args:
+    removes: /etc/apache2/sites-enabled/000-default.conf
+  notify: Restart Apache

@@ -1,0 +1,22 @@
+# Common setup for all systems
+
+- name: Update package repositories (Ubuntu)
+  apt:
+    update_cache: yes
+  when: ansible_os_family == "Debian"
+
+- name: Update package repositories (RedHat)
+  yum:
+    update_cache: yes
+  when: ansible_os_family == "RedHat"
+
+- name: Upgrade all packages (Ubuntu)
+  apt:
+    upgrade: dist
+  when: ansible_os_family == "Debian"
+
+- name: Upgrade all packages (RedHat)
+  yum:
+    name: "*"
+    state: latest
+  when: ansible_os_family == "RedHat"

@@ -1,0 +1,14 @@
+- name: Manage Linux fleet - Ubuntu + RedHat
+  hosts: all
+  become: yes
+  gather_facts: yes
+
+  roles:
+    - role: common
+      tags: common
+    - role: webserver
+      when: ansible_os_family == "Debian"
+      tags: webserver
+    - role: database
+      when: ansible_os_family == "RedHat"
+      tags: database

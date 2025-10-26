@@ -1,0 +1,12 @@
+# MariaDB setup for RedHat-based systems
+
+- name: Ensure MariaDB is installed
+  yum:
+    name: mariadb-server
+    state: present
+
+- name: Ensure MariaDB service is enabled and started
+  service:
+    name: mariadb
+    state: started
+    enabled: yes
